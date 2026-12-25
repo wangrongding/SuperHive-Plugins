@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task Board</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 id="heading">任务看板</h1>
+      <button id="toggle-create" type="button" class="btn primary">+ 新建任务</button>
+    </header>
+
+    <form id="create-form" class="card form" hidden>
+      <input id="title-input" type="text" maxlength="160" placeholder="任务标题…" required />
+      <textarea id="desc-input" rows="2" maxlength="2000" placeholder="补充说明（可选）"></textarea>
+      <div class="row">
+        <select id="priority-select" aria-label="优先级">
+          <option value="medium">中优先级</option>
+          <option value="high">高优先级</option>
+          <option value="low">低优先级</option>
+        </select>
+        <select id="assignee-select" aria-label="负责人">
+          <option value="">未指派</option>
+        </select>
+      </div>
+      <div class="row end">
+        <button id="cancel-create" type="button" class="btn">取消</button>
+        <button id="submit-create" type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+
+    <nav id="tabs" class="tabs" aria-label="状态筛选"></nav>
+    <p id="error" class="error" hidden></p>
+    <ul id="list" class="list"></ul>
+
+    <script src="sdk.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>

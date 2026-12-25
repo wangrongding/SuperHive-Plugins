@@ -1,0 +1,18 @@
+{
+  "name": "superhive-plugins",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Official & community plugin repository and registry for SuperHive",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build:registry": "node scripts/build-registry.mjs",
+    "check:registry": "node scripts/build-registry.mjs --check",
+    "create": "node scripts/scaffold.mjs",
+    "test": "node --test scripts/validate.test.mjs && npm run validate && npm run check:registry"
+  }
+}

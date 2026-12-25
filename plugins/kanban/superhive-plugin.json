@@ -1,0 +1,94 @@
+{
+  "apiVersion": 2,
+  "id": "kanban",
+  "name": "任务看板",
+  "nameEn": "Task Board",
+  "version": "1.0.0",
+  "description": "房间共享任务看板：支持待办、进行中、待复核、已完成流转，支持 /task 快速新建与 Agent 协同更新。",
+  "descriptionEn": "Shared room task board with todo, doing, review, and done transitions, /task command, and agent collaboration.",
+  "author": "SuperHive",
+  "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/kanban",
+  "engines": {
+    "superhive": ">=0.9.10"
+  },
+  "guests": true,
+  "permissions": ["members:read", "records:read", "records:write", "storage:write"],
+  "contributes": {
+    "panels": [
+      {
+        "id": "board",
+        "title": "看板",
+        "titleEn": "Board",
+        "entry": "panel.html",
+        "placement": "side-tab"
+      }
+    ],
+    "commands": [
+      {
+        "name": "task",
+        "description": "快速新建一条看板任务，例如 /task 补齐登录单测",
+        "panel": "board"
+      }
+    ],
+    "resources": [
+      {
+        "name": "tasks",
+        "fields": [
+          { "name": "title", "type": "text", "required": true, "maxLength": 160 },
+          { "name": "description", "type": "text", "maxLength": 2000 },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": ["todo", "doing", "review", "done"]
+          },
+          {
+            "name": "priority",
+            "type": "enum",
+            "required": true,
+            "values": ["low", "medium", "high"]
+          },
+          { "name": "assignee", "type": "member" }
+        ],
+        "actions": [
+          {
+            "name": "create",
+            "operation": "create",
+            "fields": ["title", "description", "priority", "assignee"],
+            "transition": { "field": "status", "to": "todo" }
+          },
+          {
+            "name": "edit",
+            "operation": "update",
+            "fields": ["title", "description", "priority", "assignee"]
+          },
+          {
+            "name": "start",
+            "operation": "update",
+            "transition": { "field": "status", "from": ["todo", "review"], "to": "doing" }
+          },
+          {
+            "name": "submit",
+            "operation": "update",
+            "transition": { "field": "status", "from": ["doing"], "to": "review" }
+          },
+          {
+            "name": "complete",
+            "operation": "update",
+            "transition": { "field": "status", "from": ["todo", "doing", "review"], "to": "done" }
+          },
+          {
+            "name": "reopen",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["done"], "to": "todo" }
+          },
+          {
+            "name": "delete",
+            "operation": "delete"
+          }
+        ]
+      }
+    ]
+  }
+}

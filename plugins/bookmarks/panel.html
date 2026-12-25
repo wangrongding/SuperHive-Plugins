@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Room Bookmarks</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 id="heading">房间书签</h1>
+      <button id="toggle-create" type="button" class="btn primary">+ 收藏</button>
+    </header>
+
+    <form id="create-form" class="card form" hidden>
+      <input id="title-input" type="text" maxlength="160" placeholder="标题…" required />
+      <input id="url-input" type="text" maxlength="500" placeholder="链接地址（可选，如 https://...）" />
+      <textarea id="content-input" rows="2" maxlength="2000" placeholder="说明或常用片段（可选）"></textarea>
+      <div class="row">
+        <select id="category-select" aria-label="分类">
+          <option value="link">链接</option>
+          <option value="doc">文档</option>
+          <option value="snippet">片段</option>
+          <option value="other">其他</option>
+        </select>
+        <label class="pin-check">
+          <input id="pinned-input" type="checkbox" />
+          <span id="pinned-label">置顶</span>
+        </label>
+      </div>
+      <div class="row end">
+        <button id="cancel-create" type="button" class="btn">取消</button>
+        <button id="submit-create" type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+
+    <input id="search-input" class="search" type="search" placeholder="搜索书签或片段…" />
+    <nav id="tabs" class="tabs" aria-label="分类筛选"></nav>
+    <p id="error" class="error" hidden></p>
+    <ul id="list" class="list"></ul>
+
+    <script src="sdk.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>

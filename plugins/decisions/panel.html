@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Decision Log</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 id="heading">决策记录</h1>
+      <button id="toggle-create" type="button" class="btn primary">+ 新提案</button>
+    </header>
+
+    <form id="create-form" class="card form" hidden>
+      <input id="title-input" type="text" maxlength="160" placeholder="决策主题…" required />
+      <textarea id="context-input" rows="2" maxlength="2000" placeholder="背景与约束（可选）"></textarea>
+      <textarea id="decision-input" rows="2" maxlength="2000" placeholder="结论或建议方案（可选）"></textarea>
+      <select id="owner-select" aria-label="责任人">
+        <option value="">未指定责任人</option>
+      </select>
+      <div class="row end">
+        <button id="cancel-create" type="button" class="btn">取消</button>
+        <button id="submit-create" type="submit" class="btn primary">提交提案</button>
+      </div>
+    </form>
+
+    <nav id="tabs" class="tabs" aria-label="状态筛选"></nav>
+    <p id="error" class="error" hidden></p>
+    <ul id="list" class="list"></ul>
+
+    <script src="sdk.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>

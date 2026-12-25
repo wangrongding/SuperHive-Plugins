@@ -1,0 +1,72 @@
+{
+  "apiVersion": 2,
+  "id": "bookmarks",
+  "name": "房间书签",
+  "nameEn": "Room Bookmarks",
+  "version": "1.0.0",
+  "description": "收藏房间常用链接、文档和提示词片段：支持置顶、分类筛选、一键插入输入框与 Agent 共同维护。",
+  "descriptionEn": "Save room links, docs, and reusable snippets with pinning, filtering, composer insertion, and agent collaboration.",
+  "author": "SuperHive",
+  "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/bookmarks",
+  "engines": {
+    "superhive": ">=0.9.10"
+  },
+  "guests": true,
+  "permissions": ["composer:write", "records:read", "records:write", "storage:write"],
+  "contributes": {
+    "panels": [
+      {
+        "id": "list",
+        "title": "书签",
+        "titleEn": "Bookmarks",
+        "entry": "panel.html",
+        "placement": "side-tab"
+      }
+    ],
+    "commands": [
+      {
+        "name": "save",
+        "description": "快速保存一条书签或常用片段，例如 /save 部署文档",
+        "panel": "list"
+      }
+    ],
+    "resources": [
+      {
+        "name": "items",
+        "fields": [
+          { "name": "title", "type": "text", "required": true, "maxLength": 160 },
+          { "name": "url", "type": "text", "maxLength": 500 },
+          { "name": "content", "type": "text", "maxLength": 2000 },
+          {
+            "name": "category",
+            "type": "enum",
+            "required": true,
+            "values": ["link", "doc", "snippet", "other"]
+          },
+          { "name": "pinned", "type": "boolean" }
+        ],
+        "actions": [
+          {
+            "name": "add",
+            "operation": "create",
+            "fields": ["title", "url", "content", "category", "pinned"]
+          },
+          {
+            "name": "edit",
+            "operation": "update",
+            "fields": ["title", "url", "content", "category", "pinned"]
+          },
+          {
+            "name": "togglePin",
+            "operation": "update",
+            "fields": ["pinned"]
+          },
+          {
+            "name": "delete",
+            "operation": "delete"
+          }
+        ]
+      }
+    ]
+  }
+}

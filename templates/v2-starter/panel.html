@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starter Notes</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="header">
+      <h1 id="heading">笔记</h1>
+      <span id="count" class="badge">0</span>
+    </header>
+    <form id="form" class="composer">
+      <input id="title" type="text" maxlength="160" placeholder="记一条笔记…" required />
+      <button id="submit" type="submit">添加</button>
+    </form>
+    <p id="error" class="error" hidden></p>
+    <ul id="list" class="list"></ul>
+    <script src="sdk.js"></script>
+    <script src="panel.js"></script>
+  </body>
+</html>

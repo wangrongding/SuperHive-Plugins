@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "repository": "wangrongding/SuperHive-Plugins",
+  "defaultBranch": "main",
+  "categories": [
+    {
+      "id": "workflow",
+      "name": "协作流程",
+      "nameEn": "Workflow"
+    },
+    {
+      "id": "knowledge",
+      "name": "知识与资料",
+      "nameEn": "Knowledge"
+    },
+    {
+      "id": "utility",
+      "name": "效率工具",
+      "nameEn": "Utility"
+    },
+    {
+      "id": "fun",
+      "name": "趣味与示例",
+      "nameEn": "Fun & Examples"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "bookmarks",
+      "apiVersion": 2,
+      "name": "房间书签",
+      "nameEn": "Room Bookmarks",
+      "version": "1.0.0",
+      "description": "收藏房间常用链接、文档和提示词片段：支持置顶、分类筛选、一键插入输入框与 Agent 共同维护。",
+      "descriptionEn": "Save room links, docs, and reusable snippets with pinning, filtering, composer insertion, and agent collaboration.",
+      "author": "SuperHive",
+      "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/bookmarks",
+      "engines": {
+        "superhive": ">=0.9.10"
+      },
+      "permissions": [
+        "composer:write",
+        "records:read",
+        "records:write",
+        "storage:write"
+      ],
+      "guests": true,
+      "category": "knowledge",
+      "tags": [
+        "bookmarks",
+        "links",
+        "snippets",
+        "notes"
+      ],
+      "featured": true,
+      "official": true,
+      "path": "plugins/bookmarks",
+      "contributes": {
+        "panels": [
+          {
+            "id": "list",
+            "title": "书签",
+            "titleEn": "Bookmarks",
+            "placement": "side-tab"
+          }
+        ],
+        "commands": [
+          {
+            "name": "save",
+            "description": "快速保存一条书签或常用片段，例如 /save 部署文档"
+          }
+        ],
+        "resources": [
+          "items"
+        ],
+        "mcpServers": []
+      },
+      "totalBytes": 22542,
+      "files": [
+        {
+          "path": "panel.css",
+          "bytes": 3223,
+          "sha256": "e4314cc4385f935a60c878fd4503a6ffecf5e1ebdeb59b8114de8f41102aba9f"
+        },
+        {
+          "path": "panel.html",
+          "bytes": 1812,
+          "sha256": "8df4df0edc4280ca086bde7dec97cce96554abc7b5c810aab53fea87a60a2caf"
+        },
+        {
+          "path": "panel.js",
+          "bytes": 9537,
+          "sha256": "fed33c9790ac9b3daae9c35312641316a7eed7dd2bbe378a2c7910f55d9ef30e"
+        },
+        {
+          "path": "sdk.js",
+          "bytes": 5800,
+          "sha256": "90d6cbbcb0b4e102102d91d052dcad49e5244f9f0d98627eddfd7a53ff006ace"
+        },
+        {
+          "path": "superhive-plugin.json",
+          "bytes": 2170,
+          "sha256": "3049afe4643b92dd882fbb58eb09f64901f179e03152e64a561f918dd23957d7"
+        }
+      ]
+    },
+    {
+      "id": "decisions",
+      "apiVersion": 2,
+      "name": "决策记录",
+      "nameEn": "Decision Log",
+      "version": "1.0.0",
+      "description": "沉淀房间内的方案与拍板结论（ADR）：支持提案、采纳、驳回、替代流转与完整审计历史。",
+      "descriptionEn": "Track room architecture and product decisions (ADRs) with proposal, acceptance, rejection, and audit history.",
+      "author": "SuperHive",
+      "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/decisions",
+      "engines": {
+        "superhive": ">=0.9.10"
+      },
+      "permissions": [
+        "members:read",
+        "composer:write",
+        "records:read",
+        "records:write",
+        "storage:write"
+      ],
+      "guests": true,
+      "category": "workflow",
+      "tags": [
+        "adr",
+        "decisions",
+        "proposal",
+        "audit"
+      ],
+      "featured": true,
+      "official": true,
+      "path": "plugins/decisions",
+      "contributes": {
+        "panels": [
+          {
+            "id": "log",
+            "title": "决策",
+            "titleEn": "Decisions",
+            "placement": "side-tab"
+          }
+        ],
+        "commands": [
+          {
+            "name": "decide",
+            "description": "记录一条方案或决策提案，例如 /decide 插件市场先用 GitHub registry"
+          }
+        ],
+        "resources": [
+          "decisions"
+        ],
+        "mcpServers": []
+      },
+      "totalBytes": 26740,
+      "files": [
+        {
+          "path": "panel.css",
+          "bytes": 3286,
+          "sha256": "b1cde8e3064b6570f930dca27acc20246083628ca5e83c8fe4097892d4fa3d07"
+        },
+        {
+          "path": "panel.html",
+          "bytes": 1393,
+          "sha256": "bc8bde2cfa8431cb89701b9abbba0117023e92005d4cd0e9ef9543f085362584"
+        },
+        {
+          "path": "panel.js",
+          "bytes": 13216,
+          "sha256": "d33e6e8213b13a63aa6352783169efdabdf7dcac50a220212b77c88cd57821dd"
+        },
+        {
+          "path": "sdk.js",
+          "bytes": 5800,
+          "sha256": "90d6cbbcb0b4e102102d91d052dcad49e5244f9f0d98627eddfd7a53ff006ace"
+        },
+        {
+          "path": "superhive-plugin.json",
+          "bytes": 3045,
+          "sha256": "1e5c5b9fa83b8427e7a8a787c660ca64d45fa172dbfab4565e84b3672203733e"
+        }
+      ]
+    },
+    {
+      "id": "dice",
+      "apiVersion": 1,
+      "name": "骰子",
+      "version": "0.1.0",
+      "description": "示例插件：在右侧面板掷骰子，结果填进输入框，发不发由你决定",
+      "author": "SuperHive",
+      "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/dice",
+      "engines": {
+        "superhive": ">=0.4.0"
+      },
+      "permissions": [
+        "members:read",
+        "composer:write"
+      ],
+      "guests": false,
+      "category": "fun",
+      "tags": [
+        "example",
+        "mcp",
+        "slash-command",
+        "dice"
+      ],
+      "featured": false,
+      "official": true,
+      "path": "plugins/dice",
+      "contributes": {
+        "panels": [
+          {
+            "id": "main",
+            "title": "骰子"
+          }
+        ],
+        "commands": [
+          {
+            "name": "roll",
+            "description": "掷骰子，例如 /roll 2d6"
+          }
+        ],
+        "resources": [],
+        "mcpServers": [
+          {
+            "name": "dice",
+            "description": "给 Agent 一个 roll_dice 工具：掷骰子并返回点数"
+          }
+        ]
+      },
+      "totalBytes": 7700,
+      "files": [
+        {
+          "path": "mcp.mjs",
+          "bytes": 2040,
+          "sha256": "9c4513b8b3a834ae421778b31656c7ec0409cb6870cb1e84fbe0c47b0404a1af"
+        },
+        {
+          "path": "panel.css",
+          "bytes": 966,
+          "sha256": "580b7b5f60eecacce3b3abbce2bc83c29537f7d66f441b650a276f5a3b5e5337"
+        },
+        {
+          "path": "panel.html",
+          "bytes": 613,
+          "sha256": "9322da5f9633ec2a344e3e2f64302d835b772bb2c8e2aa1595d3d061b97c77d5"
+        },
+        {
+          "path": "panel.js",
+          "bytes": 2088,
+          "sha256": "0c6aef475b4bfaf892ed9df17afc55611057738bcc410e568f9648e8fd7e1780"
+        },
+        {
+          "path": "sdk.js",
+          "bytes": 1094,
+          "sha256": "848d9e77d920d44a4cc916927a2260e76417789f8b077685c950d797b82dca44"
+        },
+        {
+          "path": "superhive-plugin.json",
+          "bytes": 899,
+          "sha256": "0aa2d5e52465404f5ea4644d70cca506519e1f6e855c5def21a9991f9dea77b6"
+        }
+      ]
+    },
+    {
+      "id": "kanban",
+      "apiVersion": 2,
+      "name": "任务看板",
+      "nameEn": "Task Board",
+      "version": "1.0.0",
+      "description": "房间共享任务看板：支持待办、进行中、待复核、已完成流转，支持 /task 快速新建与 Agent 协同更新。",
+      "descriptionEn": "Shared room task board with todo, doing, review, and done transitions, /task command, and agent collaboration.",
+      "author": "SuperHive",
+      "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/kanban",
+      "engines": {
+        "superhive": ">=0.9.10"
+      },
+      "permissions": [
+        "members:read",
+        "records:read",
+        "records:write",
+        "storage:write"
+      ],
+      "guests": true,
+      "category": "workflow",
+      "tags": [
+        "tasks",
+        "kanban",
+        "board",
+        "collaboration"
+      ],
+      "featured": true,
+      "official": true,
+      "path": "plugins/kanban",
+      "contributes": {
+        "panels": [
+          {
+            "id": "board",
+            "title": "看板",
+            "titleEn": "Board",
+            "placement": "side-tab"
+          }
+        ],
+        "commands": [
+          {
+            "name": "task",
+            "description": "快速新建一条看板任务，例如 /task 补齐登录单测"
+          }
+        ],
+        "resources": [
+          "tasks"
+        ],
+        "mcpServers": []
+      },
+      "totalBytes": 24394,
+      "files": [
+        {
+          "path": "panel.css",
+          "bytes": 3181,
+          "sha256": "cfa97e93d8c8d4d8f52b5014a6217645386b4d1ce9f6f7e93270ccd17a311b51"
+        },
+        {
+          "path": "panel.html",
+          "bytes": 1536,
+          "sha256": "6954c4ae652e98e6e1ee34f09f44349fa68bfe82dadc9df664063f3da59cb8be"
+        },
+        {
+          "path": "panel.js",
+          "bytes": 10936,
+          "sha256": "9b67cb869efcec5311ada4dde823da6d2129a737afd70923f7559258daf91cb7"
+        },
+        {
+          "path": "sdk.js",
+          "bytes": 5800,
+          "sha256": "90d6cbbcb0b4e102102d91d052dcad49e5244f9f0d98627eddfd7a53ff006ace"
+        },
+        {
+          "path": "superhive-plugin.json",
+          "bytes": 2941,
+          "sha256": "e4e7963c2372bfd7d47dec7774b2926b7a7d6177b685a9d22f0b223540dc158e"
+        }
+      ]
+    }
+  ]
+}

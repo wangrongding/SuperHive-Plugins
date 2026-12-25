@@ -1,0 +1,47 @@
+{
+  "apiVersion": 2,
+  "id": "v2-starter",
+  "name": "示例笔记",
+  "nameEn": "Starter Notes",
+  "version": "0.1.0",
+  "description": "最小 v2 共享记录插件模板：演示侧栏面板、斜杠命令、实时同步和 Agent 协作。",
+  "descriptionEn": "Minimal v2 shared-record plugin template with side panel, slash command, live sync, and agent collaboration.",
+  "author": "SuperHive",
+  "engines": {
+    "superhive": ">=0.9.10"
+  },
+  "guests": true,
+  "permissions": ["records:read", "records:write"],
+  "contributes": {
+    "panels": [
+      {
+        "id": "main",
+        "title": "笔记",
+        "titleEn": "Notes",
+        "entry": "panel.html",
+        "placement": "side-tab"
+      }
+    ],
+    "commands": [
+      {
+        "name": "note",
+        "description": "快速记录一条房间笔记",
+        "panel": "main"
+      }
+    ],
+    "resources": [
+      {
+        "name": "notes",
+        "fields": [
+          { "name": "title", "type": "text", "required": true, "maxLength": 160 },
+          { "name": "body", "type": "text", "maxLength": 2000 }
+        ],
+        "actions": [
+          { "name": "add", "operation": "create", "fields": ["title", "body"] },
+          { "name": "edit", "operation": "update", "fields": ["title", "body"] },
+          { "name": "delete", "operation": "delete" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "apiVersion": 2,
+  "id": "decisions",
+  "name": "决策记录",
+  "nameEn": "Decision Log",
+  "version": "1.0.0",
+  "description": "沉淀房间内的方案与拍板结论（ADR）：支持提案、采纳、驳回、替代流转与完整审计历史。",
+  "descriptionEn": "Track room architecture and product decisions (ADRs) with proposal, acceptance, rejection, and audit history.",
+  "author": "SuperHive",
+  "homepage": "https://github.com/wangrongding/SuperHive-Plugins/tree/main/plugins/decisions",
+  "engines": {
+    "superhive": ">=0.9.10"
+  },
+  "guests": true,
+  "permissions": [
+    "members:read",
+    "composer:write",
+    "records:read",
+    "records:write",
+    "storage:write"
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "log",
+        "title": "决策",
+        "titleEn": "Decisions",
+        "entry": "panel.html",
+        "placement": "side-tab"
+      }
+    ],
+    "commands": [
+      {
+        "name": "decide",
+        "description": "记录一条方案或决策提案，例如 /decide 插件市场先用 GitHub registry",
+        "panel": "log"
+      }
+    ],
+    "resources": [
+      {
+        "name": "decisions",
+        "fields": [
+          { "name": "title", "type": "text", "required": true, "maxLength": 160 },
+          { "name": "context", "type": "text", "maxLength": 2000 },
+          { "name": "decision", "type": "text", "maxLength": 2000 },
+          {
+            "name": "status",
+            "type": "enum",
+            "required": true,
+            "values": ["proposed", "accepted", "rejected", "superseded"]
+          },
+          { "name": "owner", "type": "member" }
+        ],
+        "actions": [
+          {
+            "name": "propose",
+            "operation": "create",
+            "fields": ["title", "context", "decision", "owner"],
+            "transition": { "field": "status", "to": "proposed" }
+          },
+          {
+            "name": "edit",
+            "operation": "update",
+            "fields": ["title", "context", "decision", "owner"]
+          },
+          {
+            "name": "accept",
+            "operation": "update",
+            "transition": { "field": "status", "from": ["proposed"], "to": "accepted" }
+          },
+          {
+            "name": "reject",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["proposed"], "to": "rejected" }
+          },
+          {
+            "name": "supersede",
+            "operation": "update",
+            "requireNote": true,
+            "transition": { "field": "status", "from": ["accepted"], "to": "superseded" }
+          },
+          {
+            "name": "reopen",
+            "operation": "update",
+            "requireNote": true,
+            "transition": {
+              "field": "status",
+              "from": ["rejected", "superseded"],
+              "to": "proposed"
+            }
+          },
+          {
+            "name": "delete",
+            "operation": "delete"
+          }
+        ]
+      }
+    ]
+  }
+}

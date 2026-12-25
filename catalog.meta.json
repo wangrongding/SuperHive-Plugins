@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "repository": "wangrongding/SuperHive-Plugins",
+  "defaultBranch": "main",
+  "categories": [
+    { "id": "workflow", "name": "协作流程", "nameEn": "Workflow" },
+    { "id": "knowledge", "name": "知识与资料", "nameEn": "Knowledge" },
+    { "id": "utility", "name": "效率工具", "nameEn": "Utility" },
+    { "id": "fun", "name": "趣味与示例", "nameEn": "Fun & Examples" }
+  ],
+  "plugins": {
+    "kanban": {
+      "category": "workflow",
+      "tags": ["tasks", "kanban", "board", "collaboration"],
+      "featured": true,
+      "official": true
+    },
+    "decisions": {
+      "category": "workflow",
+      "tags": ["adr", "decisions", "proposal", "audit"],
+      "featured": true,
+      "official": true
+    },
+    "bookmarks": {
+      "category": "knowledge",
+      "tags": ["bookmarks", "links", "snippets", "notes"],
+      "featured": true,
+      "official": true
+    },
+    "dice": {
+      "category": "fun",
+      "tags": ["example", "mcp", "slash-command", "dice"],
+      "featured": false,
+      "official": true
+    }
+  }
+}

@@ -32,6 +32,7 @@
 - 每个插件含 `superhive-plugin.json` 在内最多 **64 个文件**。每个文件最多 **1 MiB**（1,048,576 字节），合计最多 **5 MiB**（5,242,880 字节）。通过 ZIP 分享时，压缩包本身也有 5 MiB 上限，清单放在包根目录或唯一的顶层文件夹中。
 - 使用相对路径，含目录名最长 240 个字符。禁止隐藏路径、符号链接、反斜杠和仅大小写不同的重名路径。面板入口和插件内 MCP 文件必须在包内，面板入口与包内路径逐字匹配。文件后缀限 `.html`、`.js`、`.mjs`、`.css`、`.json`、`.svg`、`.png`、`.jpg`、`.jpeg`、`.webp`、`.woff2`、`.md` 和 `.txt`。
 - `testing` 是内置插件保留 ID。每个插件最多 16 个标签，每个标签长 1–32 个字符。`engines.superhive` 最多 64 个字符。整个市场索引最多 32 个分类、200 个插件，生成的 `registry.json` 最多 2 MiB。
+- `catalog.meta.json` 中的 `featured`（精选）和 `official`（官方）只接受布尔值 `true` 或 `false`，省略时默认为 `false`。请勿用带引号的字符串。
 - 客户端会整体解析索引。生成器按[客户端协议](https://github.com/wangrongding/SuperHive/blob/main/packages/protocol/src/plugin-market.ts)检查插件和分类数据。发现超限时请先修正源文件或 `catalog.meta.json`，再重新生成索引。
 
 ## 审核与安全要求

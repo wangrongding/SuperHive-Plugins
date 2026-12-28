@@ -287,6 +287,21 @@ test("rejects metadata which would invalidate the client registry", (t) => {
   assert.equal(validateManifest({ ...manifest, id: "testing" }).ok, false);
 });
 
+for (const flag of ["official", "featured"]) {
+  test(`requires a boolean for ${flag} and defaults to false when omitted`, (t) => {
+    const { root, catalog } = samplePackage(t);
+    assert.equal(buildRegistry(root).plugins[0][flag], false);
+    for (const value of [true, false, "false", "true", 0, 1, null, [], {}]) {
+      catalog({ plugins: { sample: { [flag]: value } } });
+      if (typeof value === "boolean") {
+        assert.equal(buildRegistry(root).plugins[0][flag], value);
+      } else {
+        assert.throws(() => buildRegistry(root), new RegExp(`plugins.sample.${flag}`));
+      }
+    }
+  });
+}
+
 test("rejects oversized registry JSON in bytes and more than 200 plugins", (t) => {
   const { root, catalog } = samplePackage(t);
   catalog({ categories: [{ id: "utility", name: "Utility", extra: "大".repeat(700_000) }] });

@@ -63,6 +63,9 @@ export function buildRegistry(root = repoRoot) {
     }
     const { manifest, files, totalBytes } = result;
     const extra = meta.plugins?.[id] ?? {};
+    const { featured = false, official = false } = extra;
+    checkCatalog(typeof featured === "boolean", `plugins.${id}.featured`);
+    checkCatalog(typeof official === "boolean", `plugins.${id}.official`);
     const tags = extra.tags ?? [];
     checkCatalog(
       Array.isArray(tags) && tags.length <= 16 && tags.every((tag) => text(tag, 32)),
@@ -90,8 +93,8 @@ export function buildRegistry(root = repoRoot) {
       guests: Boolean(manifest.guests),
       category,
       tags,
-      featured: Boolean(extra.featured),
-      official: Boolean(extra.official),
+      featured,
+      official,
       path: `plugins/${manifest.id}`,
       contributes: {
         panels: (manifest.contributes?.panels ?? []).map((p) => ({

@@ -11,7 +11,8 @@ You are helping the user build a custom **SuperHive v2 plugin**. A SuperHive plu
 
 - Default local SuperHive plugins directory: `~/.superhive/plugins/<plugin-id>/` (or the directory shown in **Settings → Plugins** / `HIVE_PLUGINS_DIR`).
 - **Folder name MUST exactly match `manifest.id`** (3–64 chars, `/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/`).
-- After writing files, tell the user to open **Settings → Plugins → Refresh**, select target rooms & permissions, and click **Approve & Enable**.
+- Package at most 64 files including the manifest. Limit each file to 1 MiB and the total to 5 MiB. ZIP archives must also fit within 5 MiB. Use safe relative paths of up to 240 characters and avoid hidden files, symlinks and names that differ only in case. The ID `testing` is reserved.
+- For a plugin outside the data directory, use **Settings → Plugins → Installed → Import plugin** with GitHub or a ZIP file. Folder import requires the Server computer. Replacing a plugin revokes its previous grants.
 
 ## 2. Manifest Rules (`superhive-plugin.json`)
 
@@ -74,4 +75,4 @@ Panels run inside an opaque-origin sandboxed iframe (`sandbox="allow-scripts all
 1. Copy `sdk.js` from `templates/v2-starter/sdk.js` (or keep the standard `SuperHive.createPluginClient` IIFE).
 2. Validate the plugin folder using `node scripts/validate.mjs <plugin-dir>` (from `SuperHive-Plugins`) or `pnpm plugin check <plugin-dir>` (from `SuperHive`).
 3. Confirm no external URLs in HTML/CSS/JS, no syntax errors (`node --check panel.js`), and folder name matches `manifest.id`.
-4. Tell the user the installed plugin path and remind them to click **Settings → Plugins → Refresh → Approve & Enable** (no terminal commands needed for the user).
+4. For a plugin placed in the plugin directory, tell the owner to open **Settings → Plugins → Installed → Refresh**, review the permissions, choose a room and click **Approve and enable**. Use **Open in room** for a panel or select it in the room sidebar. MCP tools require separate approval.

@@ -2,6 +2,8 @@
 
 > 面向 `wangrongding/SuperHive` 主仓的实施设计方案，与独立插件仓库 `wangrongding/SuperHive-Plugins` 配套。
 
+本文记录早期设计。安装和审批步骤见 [README](../README.md)，发布限制见 [贡献指南](../CONTRIBUTING.md)。当前插件包最多包含 64 个文件，单文件上限 1 MiB，合计上限 5 MiB。
+
 ## 一、目标与原则
 
 让用户在「设置 → 插件」里拥有 **3 层渐进式能力**，同时**100% 保留现有沙箱隔离与房主审批安全模型**：

@@ -15,16 +15,17 @@
 
 ## 立即试用 / Quick Install
 
-在主仓插件市场一键安装落地前，复制任意插件文件夹即可在 SuperHive 中使用（无需重启）：
+在 Server 所在电脑或已配对的房主设备上打开 **设置 → 插件**。安装和更新后需要房主审批。
 
-```bash
-# 将 <plugin-id> 替换为 kanban / decisions / bookmarks / dice
-cp -r plugins/<plugin-id> ~/.superhive/plugins/<plugin-id>
-```
+1. 在 **插件市场** 找到「任务看板」，检查来源和权限，点 **安装**。如果收到了别人分享的插件，可在 **已安装 → 导入插件** 粘贴公开 GitHub 仓库或子目录（如 `wangrongding/SuperHive-Plugins/plugins/kanban`），也可点 **从本地导入 → 上传 .zip 插件包**。Server 本机还支持 **从文件夹导入**。
+2. 在 **已安装** 核对权限。v2 选择房间，按需给访客和 Agent 授权，再点 **批准并启用**。v1 点 **批准** 后在所有房间生效。MCP 工具需要单独确认。
+3. 有面板的插件可点 **去房间打开**。如果当前版本没有这个按钮，到目标房间右侧栏选择固定的页签（如「看板」）或「插件」。也可以发送 `/task 补齐登录单测` 打开任务看板。
 
-随后在 SuperHive 界面打开 **「设置 → 插件 → 刷新」**，勾选要启用的房间与权限并点击 **「批准并启用」** 即可。
+只导入可信来源。重新导入或更新同 ID 的插件会替换文件，撤销旧授权，并移除该插件写入的 MCP 配置。每个插件含清单最多 **64 个文件**，单个文件最多 **1 MiB**，合计最多 **5 MiB**。ZIP 包本身也不能超过 **5 MiB**。完整规则见[贡献指南](./CONTRIBUTING.md)。
 
-## 自己随便自定义插件 / Build Your Own Plugin
+In **Settings → Plugins**, install from **Plugin Market** or select **Installed → Import plugin** to use GitHub, a ZIP archive or a folder on the Server computer. Review permissions, choose the room for a v2 plugin and click **Approve and enable**. Use **Open in room** for a plugin with a panel, or find its tab in the room sidebar. A v1 approval applies to all rooms.
+
+## 制作自己的插件 / Build Your Own Plugin
 
 ### 方式 A：直接让房间里的 Agent 帮你写（零门槛）
 本仓库内置了 [`skills/superhive-plugin-author/SKILL.md`](./skills/superhive-plugin-author/SKILL.md)。装上这个 Skill 后，你可以直接在 SuperHive 房间里告诉 Agent：

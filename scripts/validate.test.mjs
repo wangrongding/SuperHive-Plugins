@@ -194,3 +194,123 @@ test("v2 sdk.js works in an opaque-origin window without crypto.randomUUID", asy
   client.dispose();
 });
 
+
+function samplePackage(t) {
+  const root = mkdtempSync(path.join(os.tmpdir(), "sh-registry-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, "plugins", "sample");
+  mkdirSync(dir, { recursive: true });
+  const manifest = {
+    id: "sample", name: "Sample", version: "1.0.0", engines: { superhive: ">=0.9.10" },
+  };
+  const json = JSON.stringify(manifest);
+  const write = (file, data) => writeFileSync(path.join(dir, file), data);
+  write("superhive-plugin.json", json);
+  const catalog = (overrides = {}) => writeFileSync(
+    path.join(root, "catalog.meta.json"),
+    JSON.stringify({
+      schemaVersion: 1, repository: "example/plugins", defaultBranch: "main",
+      categories: [{ id: "utility", name: "Utility" }], ...overrides,
+    }),
+  );
+  catalog();
+  return { root, dir, write, catalog, manifest, bytes: Buffer.byteLength(json) };
+}
+
+const MiB = 1024 * 1024;
+
+test("counts the manifest toward the 64 file limit and allows .txt", (t) => {
+  const { root, write } = samplePackage(t);
+  write("notes.txt", "ok");
+  for (let i = 0; i < 62; i++) write(i + ".js", "");
+  assert.equal(buildRegistry(root).plugins[0].files.length, 64);
+  write("extra.js", "");
+  assert.throws(() => buildRegistry(root), /64 files/);
+});
+
+test("accepts exactly 1 MiB, rejects the next byte before publication", (t) => {
+  const { root, write } = samplePackage(t);
+  write("icon.png", Buffer.alloc(MiB));
+  assert.ok(buildRegistry(root).plugins[0].totalBytes > MiB);
+  write("icon.png", Buffer.alloc(MiB + 1));
+  assert.throws(() => buildRegistry(root), /1048576 bytes/);
+});
+
+test("accepts exactly 5 MiB including the manifest and rejects one extra byte", (t) => {
+  const { root, write, bytes } = samplePackage(t);
+  for (let i = 0; i < 4; i++) write(i + ".js", Buffer.alloc(MiB));
+  write("last.js", Buffer.alloc(MiB - bytes));
+  assert.equal(buildRegistry(root).plugins[0].totalBytes, 5 * MiB);
+  write("extra.js", "!");
+  assert.throws(() => buildRegistry(root), /5242880 bytes/);
+});
+
+test("rejects hidden, too long and case-conflicting package paths", (t) => {
+  const { root, dir, write } = samplePackage(t);
+  write(".source.json", "{}");
+  assert.throws(() => buildRegistry(root), /path/);
+  rmSync(path.join(dir, ".source.json"));
+  const long = "a".repeat(238) + ".js";
+  write(long, "");
+  assert.throws(() => buildRegistry(root), /path/);
+  rmSync(path.join(dir, long));
+  // Case-insensitive filesystems cannot create both names.
+  write("readme.md", "a");
+  write("README.md", "b");
+  if (readFileSync(path.join(dir, "readme.md"), "utf8") === "a") {
+    assert.throws(() => buildRegistry(root), /case/i);
+  }
+});
+
+test("only packaged files can serve as panel entries", (t) => {
+  const { root, write, manifest } = samplePackage(t);
+  write("panel.html", "<p>OK</p>");
+  write("superhive-plugin.json", JSON.stringify({
+    ...manifest, contributes: { panels: [{ id: "main", title: "Main", entry: "./panel.html" }] },
+  }));
+  assert.throws(() => buildRegistry(root), /entry/);
+});
+
+test("rejects metadata which would invalidate the client registry", (t) => {
+  const { root, catalog, manifest } = samplePackage(t);
+  for (const overrides of [
+    { schemaVersion: 2 }, { repository: "missing-owner" }, { defaultBranch: "../main" },
+    { categories: [{ id: "utility", name: "x".repeat(41) }] },
+    { plugins: { sample: { tags: [""] } } },
+    { plugins: { sample: { tags: ["a".repeat(33)] } } },
+    { plugins: { sample: { tags: Array(17).fill("tag") } } },
+  ]) {
+    catalog(overrides);
+    assert.throws(() => buildRegistry(root), /catalog.meta.json/);
+  }
+  assert.equal(validateManifest({ ...manifest, engines: { superhive: "v".repeat(65) } }).ok, false);
+  assert.equal(validateManifest({ ...manifest, id: "testing" }).ok, false);
+});
+
+test("rejects oversized registry JSON in bytes and more than 200 plugins", (t) => {
+  const { root, catalog } = samplePackage(t);
+  catalog({ categories: [{ id: "utility", name: "Utility", extra: "大".repeat(700_000) }] });
+  assert.throws(() => buildRegistry(root), /registry.json exceeds 2 MiB/);
+  catalog();
+  for (let i = 0; i < 200; i++) mkdirSync(path.join(root, "plugins", "plugin-" + i));
+  assert.throws(() => buildRegistry(root), /200 plugins/);
+});
+
+test("matches trimmed enum choices and rejects malformed action fields without throwing", (t) => {
+  const { manifest } = samplePackage(t);
+  const resource = {
+    name: "records",
+    fields: [{ name: "state", type: "enum", values: [" ready", "done"] }],
+    actions: [{ name: "finish", operation: "update", transition: { field: "state", from: ["ready"], to: "done" } }],
+  };
+  const check = (patch) => validateManifest({
+    ...manifest, apiVersion: 2, permissions: ["records:read", "records:write"],
+    contributes: { resources: [{ ...resource, ...patch }] },
+  }).ok;
+  assert.equal(check({}), true);
+  assert.equal(check({ fields: [{ ...resource.fields[0], values: ["ready ", "ready", "done"] }] }), false);
+  assert.equal(check({ actions: [{ ...resource.actions[0], fields: null }] }), false);
+  assert.equal(check({ actions: [{ ...resource.actions[0], operation: "create", fields: {} }] }), false);
+  assert.equal(check({ fields: [null] }), false);
+  assert.equal(validateManifest({ ...manifest, contributes: { panels: null } }).ok, false);
+});

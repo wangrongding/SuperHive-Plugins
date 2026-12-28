@@ -60,11 +60,24 @@ const ALLOWED_ASSET_EXTS = new Set([
   ".webp",
   ".woff2",
   ".md",
+  ".txt",
 ]);
 
-const MAX_PLUGIN_FILES = 100;
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
+// Keep in sync with packages/protocol/src/plugin-market.ts (includes the manifest).
+const MAX_PLUGIN_FILES = 64;
+const MAX_FILE_BYTES = 1024 * 1024;
+const MAX_TOTAL_BYTES = 5 * 1024 * 1024;
+const REPO_METADATA = new Set([".DS_Store", ".git", ".github", ".gitignore", ".npmignore", "node_modules"]);
+
+function checkPackagePath(rel, seen) {
+  if (rel.length > 240 || /[\x00-\x1f\x7f\\]/.test(rel) || /^[A-Za-z]:/.test(rel) ||
+      rel.split("/").some((part) => !part || part.startsWith("."))) {
+    throw new Error(`unsafe plugin file path: ${rel}`);
+  }
+  const key = rel.toLowerCase();
+  if (seen.has(key)) throw new Error(`case-insensitive path conflict: ${rel}`);
+  seen.add(key);
+}
 
 function isPlainObject(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -97,6 +110,8 @@ export function validateManifest(raw, expectedId) {
 
   if (typeof raw.id !== "string" || raw.id.length < 3 || raw.id.length > 64 || !PLUGIN_ID_RE.test(raw.id)) {
     errors.push("id must be 3-64 chars of lowercase letters, digits, dots, or hyphens");
+  } else if (raw.id === "testing") {
+    errors.push('id "testing" is reserved for a built-in plugin');
   } else if (expectedId && raw.id !== expectedId) {
     errors.push(`id "${raw.id}" must match folder name "${expectedId}"`);
   }
@@ -122,7 +137,7 @@ export function validateManifest(raw, expectedId) {
   if (raw.homepage !== undefined) {
     try {
       const parsedUrl = new URL(raw.homepage);
-      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+      if (typeof raw.homepage !== "string" || !["https:", "http:"].includes(parsedUrl.protocol)) {
         errors.push("homepage must be http(s) URL");
       }
     } catch {
@@ -132,6 +147,8 @@ export function validateManifest(raw, expectedId) {
 
   if (!isPlainObject(raw.engines) || typeof raw.engines.superhive !== "string" || !raw.engines.superhive.trim()) {
     errors.push("engines.superhive is required");
+  } else if (raw.engines.superhive.length > 64) {
+    errors.push("engines.superhive must be at most 64 chars");
   } else {
     assertNoExtraKeys(raw.engines, new Set(["superhive"]), "engines", errors);
   }
@@ -157,6 +174,11 @@ export function validateManifest(raw, expectedId) {
   }
   assertNoExtraKeys(contributes, ALLOWED_CONTRIBUTES_KEYS, "contributes", errors);
 
+  for (const key of ALLOWED_CONTRIBUTES_KEYS) {
+    if (contributes[key] !== undefined && !Array.isArray(contributes[key])) {
+      return { ok: false, errors: [...errors, `contributes.${key} must be an array`] };
+    }
+  }
   const panels = contributes.panels ?? [];
   const commands = contributes.commands ?? [];
   const mcpServers = contributes.mcpServers ?? [];
@@ -297,8 +319,8 @@ export function validateManifest(raw, expectedId) {
               !Array.isArray(f.values) ||
               f.values.length < 1 ||
               f.values.length > 32 ||
-              !unique(f.values) ||
-              f.values.some((v) => typeof v !== "string" || !v.trim() || v.trim().length > 64)
+              f.values.some((v) => typeof v !== "string" || !v.trim() || v.trim().length > 64) ||
+              !unique(f.values.map((v) => v.trim()))
             ) {
               errors.push(`${fPrefix}.values must be 1-32 unique non-empty strings (max 64 chars)`);
             }
@@ -345,14 +367,14 @@ export function validateManifest(raw, expectedId) {
           continue;
         }
 
-        const aFields = a.fields ?? [];
+        const aFields = a.fields === undefined ? [] : a.fields;
         if (!Array.isArray(aFields) || aFields.length > 32 || !unique(aFields)) {
           errors.push(`${aPrefix}.fields must be unique field names (max 32)`);
-        } else {
-          for (const key of aFields) {
-            if (!fieldMap.has(key) || transitionFields.has(key)) {
-              errors.push(`${aPrefix}.fields contains unknown or transition-only field "${key}"`);
-            }
+          continue;
+        }
+        for (const key of aFields) {
+          if (!fieldMap.has(key) || transitionFields.has(key)) {
+            errors.push(`${aPrefix}.fields contains unknown or transition-only field "${key}"`);
           }
         }
 
@@ -368,7 +390,7 @@ export function validateManifest(raw, expectedId) {
         }
         if (a.operation === "create") {
           for (const f of r.fields) {
-            if (f.required && !aFields.includes(f.name) && a.transition?.field !== f.name) {
+            if (f?.required && !aFields.includes(f.name) && a.transition?.field !== f.name) {
               errors.push(`${aPrefix}: create action missing required field "${f.name}"`);
             }
           }
@@ -379,14 +401,15 @@ export function validateManifest(raw, expectedId) {
             errors.push(`${aPrefix}.transition must be an object`);
           } else {
             assertNoExtraKeys(a.transition, new Set(["field", "from", "to"]), `${aPrefix}.transition`, errors);
-            const from = a.transition.from ?? [];
+            const from = a.transition.from === undefined ? [] : a.transition.from;
             const targetField = fieldMap.get(a.transition.field);
+            const values = targetField?.type === "enum" && Array.isArray(targetField.values)
+              ? new Set(targetField.values.map((v) => typeof v === "string" ? v.trim() : undefined))
+              : new Set();
             if (
-              !targetField ||
-              targetField.type !== "enum" ||
-              !Array.isArray(from) ||
-              !unique(from) ||
-              ![a.transition.to, ...from].every((v) => targetField.values.includes(v)) ||
+              !Array.isArray(from) || from.length > 32 ||
+              ![a.transition.to, ...from].every((v) => typeof v === "string" && values.has(v.trim())) ||
+              !unique(from.map((v) => v.trim())) ||
               (a.operation === "create") !== (from.length === 0)
             ) {
               errors.push(`${aPrefix}.transition is invalid for operation "${a.operation}"`);
@@ -429,6 +452,7 @@ export function validateManifest(raw, expectedId) {
 export function listPluginFiles(dir) {
   const root = realpathSync(dir);
   const files = [];
+  const seen = new Set();
   let totalBytes = 0;
 
   function walk(current, relPrefix) {
@@ -436,21 +460,25 @@ export function listPluginFiles(dir) {
       a.name.localeCompare(b.name),
     );
     for (const entry of entries) {
-      if (entry.name === ".DS_Store") continue;
       const full = path.join(current, entry.name);
       const lstat = lstatSync(full);
       if (lstat.isSymbolicLink()) {
         throw new Error(`symlinks are not allowed in plugin directory: ${path.join(relPrefix, entry.name)}`);
       }
+      if (REPO_METADATA.has(entry.name) || (!relPrefix && /^LICENSE(?:\.(?:txt|md))?$/i.test(entry.name))) {
+        continue;
+      }
       const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      checkPackagePath(rel, seen);
       if (lstat.isDirectory()) {
-        if (entry.name.startsWith(".")) continue;
         walk(full, rel);
       } else if (lstat.isFile()) {
         const ext = path.extname(entry.name).toLowerCase();
         if (!ALLOWED_ASSET_EXTS.has(ext)) {
           throw new Error(`disallowed file extension in plugin: ${rel}`);
         }
+        if (files.length >= MAX_PLUGIN_FILES) throw new Error(`plugin exceeds ${MAX_PLUGIN_FILES} files`);
+        if (lstat.size > MAX_FILE_BYTES) throw new Error(`file exceeds ${MAX_FILE_BYTES} bytes: ${rel}`);
         const buf = readFileSync(full);
         if (buf.length > MAX_FILE_BYTES) {
           throw new Error(`file exceeds ${MAX_FILE_BYTES} bytes: ${rel}`);
@@ -464,9 +492,6 @@ export function listPluginFiles(dir) {
           bytes: buf.length,
           sha256: createHash("sha256").update(buf).digest("hex"),
         });
-        if (files.length > MAX_PLUGIN_FILES) {
-          throw new Error(`plugin exceeds ${MAX_PLUGIN_FILES} files`);
-        }
       }
     }
   }
@@ -483,7 +508,16 @@ export function validatePluginDir(dir) {
 
   const folderName = path.basename(path.resolve(dir));
   const manifestPath = path.join(dir, MANIFEST_FILE);
-  if (!existsSync(manifestPath)) {
+  let listed;
+  try {
+    listed = listPluginFiles(dir);
+  } catch (error) {
+    errors.push(error.message);
+    return { ok: false, errors };
+  }
+
+  const packaged = new Set(listed.files.map((file) => file.path));
+  if (!packaged.has(MANIFEST_FILE)) {
     return { ok: false, errors: [`missing ${MANIFEST_FILE} in ${dir}`] };
   }
 
@@ -495,22 +529,13 @@ export function validatePluginDir(dir) {
   }
 
   const result = validateManifest(raw, folderName);
-  errors.push(...result.errors);
-
-  let listed;
-  try {
-    listed = listPluginFiles(dir);
-  } catch (error) {
-    errors.push(error.message);
-    return { ok: false, errors };
-  }
-
+  if (!result.ok) return result;
   const { root } = listed;
   const panels = raw.contributes?.panels ?? [];
   for (const panel of panels) {
     if (typeof panel?.entry !== "string") continue;
     const entryFull = path.resolve(root, panel.entry);
-    if (!entryFull.startsWith(root + path.sep) || !existsSync(entryFull) || !statSync(entryFull).isFile()) {
+    if (!packaged.has(panel.entry)) {
       errors.push(`panel "${panel.id}" entry not found inside plugin folder: ${panel.entry}`);
     } else {
       const html = readFileSync(entryFull, "utf8");
@@ -528,7 +553,7 @@ export function validatePluginDir(dir) {
       const resolved = path.resolve(root, value);
       if (resolved !== root && !resolved.startsWith(root + path.sep)) {
         errors.push(`mcpServer "${server.name}" ${label} escapes plugin folder: ${value}`);
-      } else if (!existsSync(resolved)) {
+      } else if (!packaged.has(path.relative(root, resolved).split(path.sep).join("/"))) {
         errors.push(`mcpServer "${server.name}" ${label} does not exist: ${value}`);
       }
     };

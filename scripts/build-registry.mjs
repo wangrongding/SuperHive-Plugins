@@ -10,6 +10,39 @@ import { validatePluginDir } from "./validate.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// The client parses the whole registry at once. Reject invalid catalog data before publishing it.
+function checkCatalog(condition, key) {
+  if (!condition) throw new Error(`Invalid ${key} in catalog.meta.json`);
+}
+
+function text(value, max) {
+  return typeof value === "string" && value.length >= 1 && value.length <= max;
+}
+
+function validateCatalog({ schemaVersion = 1, repository, defaultBranch, categories = [] }) {
+  checkCatalog(schemaVersion === 1, "schemaVersion");
+  checkCatalog(
+    typeof repository === "string" && /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/.test(repository),
+    "repository",
+  );
+  checkCatalog(
+    text(defaultBranch, 80) && /^[A-Za-z0-9._/-]+$/.test(defaultBranch) &&
+      !defaultBranch.includes("..") && !defaultBranch.startsWith("/") && !defaultBranch.endsWith("/"),
+    "defaultBranch",
+  );
+  checkCatalog(Array.isArray(categories) && categories.length <= 32, "categories");
+  const ids = new Set();
+  for (const [i, category] of categories.entries()) {
+    checkCatalog(
+      text(category?.id, 32) && !ids.has(category.id) && text(category.name, 40) &&
+        (category.nameEn === undefined || text(category.nameEn, 40)),
+      `categories[${i}]`,
+    );
+    ids.add(category.id);
+  }
+  return ids;
+}
+
 export function buildRegistry(root = repoRoot) {
   const meta = JSON.parse(readFileSync(path.join(root, "catalog.meta.json"), "utf8"));
   const pluginsRoot = path.join(root, "plugins");
@@ -18,7 +51,8 @@ export function buildRegistry(root = repoRoot) {
     .map((d) => d.name)
     .sort();
 
-  const categoryIds = new Set((meta.categories ?? []).map((c) => c.id));
+  if (entries.length > 200) throw new Error("registry.json exceeds 200 plugins");
+  const categoryIds = validateCatalog(meta);
   const plugins = [];
 
   for (const id of entries) {
@@ -29,6 +63,11 @@ export function buildRegistry(root = repoRoot) {
     }
     const { manifest, files, totalBytes } = result;
     const extra = meta.plugins?.[id] ?? {};
+    const tags = extra.tags ?? [];
+    checkCatalog(
+      Array.isArray(tags) && tags.length <= 16 && tags.every((tag) => text(tag, 32)),
+      `plugins.${id}.tags`,
+    );
     const category = extra.category ?? "utility";
     if (!categoryIds.has(category)) {
       throw new Error(`Plugin "${id}" uses unknown category "${category}" in catalog.meta.json`);
@@ -50,7 +89,7 @@ export function buildRegistry(root = repoRoot) {
       permissions: manifest.permissions ?? [],
       guests: Boolean(manifest.guests),
       category,
-      tags: Array.isArray(extra.tags) ? extra.tags : [],
+      tags,
       featured: Boolean(extra.featured),
       official: Boolean(extra.official),
       path: `plugins/${manifest.id}`,
@@ -76,19 +115,28 @@ export function buildRegistry(root = repoRoot) {
     });
   }
 
-  return {
+  const registry = {
     schemaVersion: meta.schemaVersion ?? 1,
     repository: meta.repository,
     defaultBranch: meta.defaultBranch,
     categories: meta.categories,
     plugins,
   };
+  // apps/server/src/plugin-market.ts caps the downloaded JSON, including whitespace, at 2 MiB.
+  if (Buffer.byteLength(renderRegistry(registry)) > 2 * 1024 * 1024) {
+    throw new Error("registry.json exceeds 2 MiB");
+  }
+  return registry;
+}
+
+function renderRegistry(registry) {
+  return JSON.stringify(registry, null, 2) + "\n";
 }
 
 function main() {
   const checkOnly = process.argv.includes("--check");
   const registryPath = path.join(repoRoot, "registry.json");
-  const rendered = JSON.stringify(buildRegistry(repoRoot), null, 2) + "\n";
+  const rendered = renderRegistry(buildRegistry(repoRoot));
 
   if (checkOnly) {
     let existing = "";
